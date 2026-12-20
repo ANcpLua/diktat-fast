@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self';"><link rel="stylesheet" href="hud.css"><title>Diktat Fast — voice controls</title></head>
+<body data-phase="Ready">
+  <header><strong>Diktat Fast</strong><button id="hide" aria-label="Hide voice controls">Hide</button></header>
+  <div class="status"><span id="light" aria-hidden="true"></span><h1 id="phase" role="status">Ready</h1><span id="language">DE + EN · Automatic</span></div>
+  <p id="destination" role="status">Click where you want your words</p>
+  <p id="detail">Microphone off. Click Start when you are ready.</p>
+  <div id="meter" role="meter" aria-label="Microphone sound level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="level"></span></div>
+  <p id="words" aria-label="Live draft preview">Your words will appear here.</p>
+  <div class="buttons"><button id="primary" class="primary">Start</button><button id="stop" disabled>Stop &amp; Save</button></div>
+  <button id="stop-send" class="send-choice" disabled>Stop, Insert &amp; Send</button>
+  <div class="buttons secondary"><button id="copy" disabled>Copy text</button><button id="open">Review / Settings</button></div>
+  <footer><span id="limit">Live sessions: 2 minutes, including pauses.</span><br>Alt + Space: start / finish · Drag the heading to move</footer>
+  <script src="hud.js"></script>
+</body></html>

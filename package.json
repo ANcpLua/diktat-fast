@@ -1,0 +1,48 @@
+{
+  "name": "diktat-fast",
+  "productName": "Diktat Fast",
+  "version": "0.5.0",
+  "description": "macOS live voice dictation powered by Gemini with local audio recovery, editable lexicon, spending guards, and MCP bridge",
+  "private": true,
+  "license": "MIT",
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ANcpLua/diktat-fast.git"
+  },
+  "homepage": "https://github.com/ANcpLua/diktat-fast#readme",
+  "bugs": {
+    "url": "https://github.com/ANcpLua/diktat-fast/issues"
+  },
+  "keywords": [
+    "macos",
+    "dictation",
+    "speech-to-text",
+    "gemini",
+    "electron",
+    "mcp",
+    "voice",
+    "accessibility"
+  ],
+  "main": "main.cjs",
+  "bin": {
+    "diktat-fast": "./bridge-cli.cjs"
+  },
+  "scripts": {
+    "start": "sh -c 'exec \"$(command -v bun || command -v node)\" ./node_modules/electron/cli.js \"$@\"' -- .",
+    "test": "sh -c 'if command -v bun >/dev/null 2>&1; then exec bun test ./test/; else exec node --test test/*.test.cjs; fi'",
+    "build:app": "python3 build-app.py",
+    "mcp": "sh -c 'exec \"$(command -v bun || command -v node)\" ./bridge-cli.cjs mcp'"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  },
+  "dependencies": {
+    "koffi": "3.5.1"
+  }
+}
