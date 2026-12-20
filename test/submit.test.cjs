@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { MacInsertion } = require('../mac-integration.cjs');
+const { MacInsertion } = require('../src/macos/integration.cjs');
 function fixture() {
   const native = Object.create(MacInsertion.prototype), events = [];
   native.matches = () => true; native.stringAttr = () => 'prompt: echo test';

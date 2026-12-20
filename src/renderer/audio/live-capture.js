@@ -5,7 +5,7 @@ class LiveCapture {
   constructor(id, api, onError) { Object.assign(this, { id, api, onError }); this.queue = Promise.resolve(); this.sequence = 0; this.pending = 0; this.failed = false; }
   async start(stream) {
     this.context = new AudioContext();
-    await this.context.audioWorklet.addModule('live-audio-worklet.js');
+    await this.context.audioWorklet.addModule('../audio/live-audio-worklet.js');
     this.node = new AudioWorkletNode(this.context, 'dictation-capture');
     this.node.port.onmessage = ({ data }) => {
       if (['flushed', 'paused', 'resumed'].includes(data.type)) { this.acknowledge?.(data.type); return; }

@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { atomicJSON } = require('./core.cjs');
+const { atomicJSON } = require('../core/storage.cjs');
 
 // These local limits contain bugs in Diktat. They do not constrain a stolen
 // Google key used outside this process, or replace Google's project cap.

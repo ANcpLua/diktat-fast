@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { atomicJSON } = require('./core.cjs');
+const { atomicJSON } = require('./storage.cjs');
 const SEED = [
   { word: 'WebAssembly', aliases: ['web assembly'], meaning: 'Portable binary instruction format for compiled code.', scope: 'project' },
   { word: 'Native AOT', aliases: ['native a o t'], meaning: 'Ahead-of-time compilation to a native executable.', scope: 'project' },

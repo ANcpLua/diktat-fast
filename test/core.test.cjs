@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { Store, Gemini, DEFAULTS, extractText, transcriptionBody } = require('../core.cjs');
-const { Lexicon, applyLexicon, detectCorrection } = require('../lexicon.cjs');
+const { Store, DEFAULTS } = require('../src/core/storage.cjs');
+const { Gemini, extractText, transcriptionBody } = require('../src/core/gemini.cjs');
+const { Lexicon, applyLexicon, detectCorrection } = require('../src/core/lexicon.cjs');
 function temporary(t) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'diktat-test-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return dir; }
 
 test('canceling and restarting preserve the exact bytes already saved', t => {

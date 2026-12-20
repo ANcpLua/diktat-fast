@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { PCMFramer } = require('../pcm.js');
+const { PCMFramer } = require('../src/renderer/audio/pcm.js');
 
 function captureHarness() {
   let Processor;
   class AudioWorkletProcessor { constructor() { this.port = {}; } }
   const worklet = vm.createContext({ AudioWorkletProcessor, PCMFramer, sampleRate: 48000, registerProcessor: (_name, constructor) => { Processor = constructor; } });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../live-audio-worklet.js'), 'utf8').replace("import './pcm.js';", ''), worklet);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/renderer/audio/live-audio-worklet.js'), 'utf8').replace("import './pcm.js';", ''), worklet);
   class AudioContext {
     constructor() { this.audioWorklet = { addModule: async () => {} }; this.destination = {}; this.closed = false; }
     createMediaStreamSource() { return { connect: node => node, disconnect() {} }; }
@@ -27,7 +27,7 @@ function captureHarness() {
     disconnect() {}
   }
   const page = vm.createContext({ window: {}, AudioContext, AudioWorkletNode, setTimeout, clearTimeout });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../live-capture.js'), 'utf8'), page);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/renderer/audio/live-capture.js'), 'utf8'), page);
   const packets = [];
   const capture = new page.window.LiveCapture('recording-id', { liveAudio: async (id, seq, bytes) => packets.push({ id, seq, bytes: Buffer.from(bytes) }) }, error => { throw error; });
   return { capture, packets };

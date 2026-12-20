@@ -1,5 +1,5 @@
 'use strict';
-const { GeminiLive, LIVE_LIMITS } = require('./live-core.cjs');
+const { GeminiLive, LIVE_LIMITS } = require('./session.cjs');
 class LiveManager {
   constructor({ store, guard, getKey, settings, publish, makeSession = options => new GeminiLive(options) }) {
     Object.assign(this, { store, guard, getKey, settings, publish, makeSession });

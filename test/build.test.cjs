@@ -6,24 +6,28 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const repoRoot = path.resolve(__dirname, '..');
+const buildScript = path.join(repoRoot, 'scripts', 'build-app.py');
 
-test('build-app.py APP_FILES covers every root runtime file and excludes dev/git artifacts', () => {
-  const source = fs.readFileSync(path.join(repoRoot, 'build-app.py'), 'utf8');
-  const match = source.match(/APP_FILES\s*=\s*\(([\s\S]*?)\)/);
-  assert.ok(match, 'APP_FILES tuple not found in build-app.py');
+test('scripts/build-app.py RUNTIME_ENTRIES covers runtime trees and excludes dev/git artifacts', () => {
+  const source = fs.readFileSync(buildScript, 'utf8');
+  const match = source.match(/RUNTIME_ENTRIES\s*=\s*\(([\s\S]*?)\)/);
+  assert.ok(match, 'RUNTIME_ENTRIES tuple not found in scripts/build-app.py');
   const listed = [...match[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
 
-  const expected = fs.readdirSync(repoRoot)
-    .filter(name => /\.(cjs|js|html|css)$/.test(name) || ['package.json', 'connection-test.json', 'connection-test.pcm', 'connection-test.wav'].includes(name))
-    .sort();
-
-  assert.deepEqual(listed, expected);
-  for (const excluded of ['.git', '.github', 'test', 'build-app.py', 'README.md', 'LICENSE', 'bun.lock']) {
-    assert.ok(!listed.includes(excluded), `Unexpected non-runtime entry in APP_FILES: ${excluded}`);
+  assert.deepEqual(listed, ['assets', 'package.json', 'src']);
+  for (const entry of listed) {
+    assert.ok(fs.existsSync(path.join(repoRoot, entry)), `Missing runtime entry: ${entry}`);
   }
+  for (const excluded of ['.git', '.github', 'test', 'scripts', 'README.md', 'LICENSE', 'bun.lock']) {
+    assert.ok(!listed.includes(excluded), `Unexpected non-runtime entry in RUNTIME_ENTRIES: ${excluded}`);
+  }
+
+  // No loose runtime source files left in the repository root.
+  const rootRuntimeFiles = fs.readdirSync(repoRoot).filter(name => /\.(cjs|js|html|css|pcm|wav)$/.test(name));
+  assert.deepEqual(rootRuntimeFiles, []);
 });
 
-test('build-app.py refuses to overwrite an existing output without --force and rejects invalid runtime bundles', t => {
+test('scripts/build-app.py refuses to overwrite an existing output without --force and rejects invalid runtime bundles', t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'diktat-build-test-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
@@ -33,13 +37,13 @@ test('build-app.py refuses to overwrite an existing output without --force and r
   fs.mkdirSync(existingOut, { recursive: true });
 
   assert.throws(
-    () => execFileSync('python3', [path.join(repoRoot, 'build-app.py'), '--runtime-app', fakeRuntime, '--output', existingOut], { stdio: 'pipe' }),
-    /Expected an Electron \.app bundle/
+    () => execFileSync('python3', [buildScript, '--runtime-app', fakeRuntime, '--output', existingOut], { stdio: 'pipe' }),
+    /Expected an Electron \.app bundle/,
   );
 
   fs.writeFileSync(path.join(fakeRuntime, 'Contents/MacOS/Electron'), '');
   assert.throws(
-    () => execFileSync('python3', [path.join(repoRoot, 'build-app.py'), '--runtime-app', fakeRuntime, '--output', existingOut], { stdio: 'pipe' }),
-    /Output exists/
+    () => execFileSync('python3', [buildScript, '--runtime-app', fakeRuntime, '--output', existingOut], { stdio: 'pipe' }),
+    /Output exists/,
   );
 });

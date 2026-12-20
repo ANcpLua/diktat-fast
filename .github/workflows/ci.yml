@@ -27,7 +27,7 @@ jobs:
         run: node --test test/*.test.cjs
 
       - name: Build standalone macOS .app bundle
-        run: python3 build-app.py --output "dist/Diktat Fast.app" --cli-wrapper "dist/diktat-fast"
+        run: python3 scripts/build-app.py --output "dist/Diktat Fast.app" --cli-wrapper "dist/diktat-fast"
 
       - name: Smoke-test bundled koffi, MacInsertion, CLI, and MCP discovery
         run: |
@@ -35,7 +35,7 @@ jobs:
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/Electron" -e '
             const path = require("node:path");
             const appDir = path.resolve(process.argv[1], "Contents/Resources/app");
-            const { MacInsertion } = require(path.join(appDir, "mac-integration.cjs"));
+            const { MacInsertion } = require(path.join(appDir, "src/macos/integration.cjs"));
             const insertion = new MacInsertion();
             if (typeof insertion.frontPID !== "function") throw new Error("MacInsertion missing frontPID");
             console.log("Bundled koffi + MacInsertion OK");

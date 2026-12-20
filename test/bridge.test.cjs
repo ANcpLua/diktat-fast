@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
-const { LocalBridge, request, locations, authenticated } = require('../bridge.cjs');
-const { DiagnosticLog, setupReport } = require('../diagnostics.cjs');
-const { handle, TOOLS } = require('../bridge-cli.cjs');
+const { LocalBridge, request, locations, authenticated } = require('../src/bridge/server.cjs');
+const { DiagnosticLog, setupReport } = require('../src/core/diagnostics.cjs');
+const { handle, TOOLS } = require('../src/bridge/cli.cjs');
 async function fixture(t) {
   const root = fs.mkdtempSync('/tmp/dkt-bridge-');
   const seen = [];

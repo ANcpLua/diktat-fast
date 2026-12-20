@@ -11,36 +11,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-APP_FILES = (
+RUNTIME_ENTRIES = (
     'package.json',
-    'bridge-cli.cjs',
-    'bridge.cjs',
-    'cloud-guard.cjs',
-    'connection-test.json',
-    'connection-test.pcm',
-    'connection-test.wav',
-    'core.cjs',
-    'credentials.cjs',
-    'diagnostics.cjs',
-    'hud-preload.cjs',
-    'hud.css',
-    'hud.html',
-    'hud.js',
-    'index.html',
-    'lexicon.cjs',
-    'live-audio-worklet.js',
-    'live-capture.js',
-    'live-core.cjs',
-    'live-manager.cjs',
-    'mac-integration.cjs',
-    'main.cjs',
-    'pcm.js',
-    'preload.cjs',
-    'renderer.js',
-    'style.css',
-    'text-destination.cjs',
-    'trial-guard.cjs',
+    'src',
+    'assets',
 )
+
+IGNORED_NAMES = {'.DS_Store', '__pycache__'}
 
 
 def resolve_runtime_app(source: Path, explicit: Path | None) -> Path:
@@ -110,7 +87,7 @@ def write_cli_wrapper(wrapper_path: Path, app_bundle: Path) -> None:
     wrapper = wrapper_path.expanduser().resolve()
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     electron_bin = shlex.quote(str(app_bundle / 'Contents/MacOS/Electron'))
-    cli_script = shlex.quote(str(app_bundle / 'Contents/Resources/app/bridge-cli.cjs'))
+    cli_script = shlex.quote(str(app_bundle / 'Contents/Resources/app/src/bridge/cli.cjs'))
     content = (
         '#!/bin/sh\n'
         'export ELECTRON_RUN_AS_NODE=1\n'
@@ -124,7 +101,7 @@ def build_app(args: argparse.Namespace) -> Path:
     if sys.platform != 'darwin':
         raise SystemExit('build-app.py builds a macOS .app bundle and must be run on macOS.')
 
-    source = Path(__file__).resolve().parent
+    source = Path(__file__).resolve().parent.parent
     pkg = json.loads((source / 'package.json').read_text(encoding='utf-8'))
     version = str(pkg['version'])
 
@@ -145,13 +122,20 @@ def build_app(args: argparse.Namespace) -> Path:
 
     shutil.copytree(runtime, output, symlinks=True, ignore=runtime_ignore)
 
+    def copy_ignore(_where: str, names: list[str]) -> list[str]:
+        return [n for n in names if n in IGNORED_NAMES or n.endswith('.pyc')]
+
     appdir = output / 'Contents/Resources/app'
     appdir.mkdir(parents=True, exist_ok=True)
-    for rel in APP_FILES:
+    for rel in RUNTIME_ENTRIES:
         src = source / rel
-        if not src.is_file():
-            raise SystemExit(f'Missing required app file: {rel}')
-        shutil.copy2(src, appdir / rel)
+        if not src.exists():
+            raise SystemExit(f'Missing required runtime entry: {rel}')
+        dest = appdir / rel
+        if src.is_dir():
+            shutil.copytree(src, dest, symlinks=False, ignore=copy_ignore)
+        else:
+            shutil.copy2(src, dest)
 
     copy_runtime_modules(source, runtime, appdir)
 

@@ -4,11 +4,11 @@ const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { GeminiLive, TranscriptReducer, LIVE_LIMITS } = require('../live-core.cjs');
-const { PCMFramer } = require('../pcm.js');
-const { Store, atomicJSON } = require('../core.cjs');
-const { TrialGuard } = require('../trial-guard.cjs');
-const { LiveManager } = require('../live-manager.cjs');
+const { GeminiLive, TranscriptReducer, LIVE_LIMITS } = require('../src/live/session.cjs');
+const { PCMFramer } = require('../src/renderer/audio/pcm.js');
+const { Store, atomicJSON } = require('../src/core/storage.cjs');
+const { TrialGuard } = require('../src/guards/trial-guard.cjs');
+const { LiveManager } = require('../src/live/manager.cjs');
 class FakeSocket extends EventEmitter {
   constructor() { super(); this.sent = []; this.readyState = 0; this.bufferedAmount = 0; }
   addEventListener(...args) { this.on(...args); }

@@ -10,14 +10,36 @@ macOS desktop dictation powered by the Google Gemini API, built around recoverab
 - **Editable lexicon with 2-day project focus:** Holds up to 100 entries (up to 10 spoken aliases each) scoped to **General** or **Project** (2-day temporary focus), learns short technical-name corrections from edits, sends active terms as Gemini vocabulary hints, and applies whole-word alias replacements after batch transcription.
 - **Floating high-contrast voice controls + menu bar:** Large **Start**, **Pause / Resume**, **Stop & Insert** (or **Stop & Save**), and **Insert saved words / Copy text** controls with sound-level meter and written state labels.
 - **Verified direct insertion (macOS Accessibility):** Captures the focused `AXTextField`, `AXTextArea`, or `AXComboBox` before recording (refusing password/protected fields), replaces tabs and newlines with spaces and strips control characters before pasting, and never steals focus from a switched app. When direct insertion is enabled, an explicit **Stop, Insert & Send / Run** button is available only in ChatGPT (`com.openai.codex`), Claude (`com.anthropic.claudefordesktop`), and Ghostty (`com.mitchellh.ghostty`) and presses Return only after `AXValue` confirms the text appeared.
-- **Local spending & failure guards:** Enforces 1 concurrent cloud job, 6 requests/minute, $3 rolling 24-hour reservations, configurable monthly/30-day estimate limit ($15 default, $1–$90 range), $0.10 max estimate per job, a separate $1 allowance for synthetic connection tests, and a 15-minute cooldown on HTTP 401/402/403/429 or 3 consecutive failures.
+- **Local spending & failure guards:** Enforces 1 concurrent cloud job, 6 requests/minute, $3 rolling 24-hour reservations, configurable monthly/30-day estimate limit ($15 default, $1–$90 range), $0.10 max estimate per job, an additional $1 cumulative cap for synthetic/diagnostic tests (still bounded by the inherited `CloudGuard` and `Store` limits), and a 15-minute cooldown on HTTP 401/402/403/429 or 3 consecutive failures.
 - **Local Unix-socket CLI & MCP server:** Control and diagnose the running app over a `0600` Unix socket authenticated by a random `0600` token — with read-only diagnostics and safe controls that never press Send.
+
+## Architecture
+
+```text
+.
+├── assets/
+│   └── fixtures/           # Synthetic speech sample used by "Test live connection with sample speech"
+├── scripts/
+│   └── build-app.py        # Packages Electron, koffi native bindings, src/, assets/, and package.json into Diktat Fast.app
+├── src/
+│   ├── main/               # Electron main process (index.cjs), IPC routing (ipc.cjs), main preload
+│   ├── core/               # Atomic storage & usage ledger, Gemini batch client, lexicon, key validation, diagnostics
+│   ├── live/               # Real-time WebSocket session protocol & LiveManager
+│   ├── guards/             # CloudGuard (concurrency, RPM, rolling 24h/30d caps, cooldown) & TrialGuard ($1 test cap)
+│   ├── macos/              # koffi Accessibility text insertion, verified submit, LaunchAgent, focus tracking
+│   ├── bridge/             # Local 0600 Unix-socket server, CLI & JSON-RPC stdio MCP server (cli.cjs)
+│   └── renderer/
+│       ├── app/            # Main review, lexicon, and settings window (HTML/CSS/JS)
+│       ├── hud/            # Floating always-on-top voice-control panel & preload
+│       └── audio/          # 16 kHz PCM resampler, AudioWorklet processor, bounded IPC queue
+└── test/                   # Unit, safety, live-streaming, pause, destination, submit, credential, bridge, and build tests
+```
 
 ## Requirements
 
 - **macOS 13+** (Apple Silicon or Intel)
 - **[Bun](https://bun.sh/)** or **Node.js 22.12+**
-- **Python 3.9+** (only for packaging a standalone `.app` bundle with `build-app.py`)
+- **Python 3.9+** (only for packaging a standalone `.app` bundle with `scripts/build-app.py`)
 - A **Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/api-keys)
 
 ## Quick Start (Development)
@@ -33,11 +55,11 @@ The first launch automatically downloads the Electron binary (`electron@45.8.2`)
 
 ## Building a Standalone macOS `.app` Bundle
 
-`build-app.py` packages the installed Electron runtime, the app files, and `koffi`'s macOS native bindings into a self-contained `Diktat Fast.app` bundle and signs it (ad-hoc by default):
+`scripts/build-app.py` packages the installed Electron runtime, `src/`, `assets/`, `package.json`, and `koffi`'s macOS native bindings into a self-contained `Diktat Fast.app` bundle and signs it (ad-hoc by default):
 
 ```sh
 bun install
-python3 build-app.py
+python3 scripts/build-app.py
 ```
 
 By default this creates `dist/Diktat Fast.app` and refuses to overwrite an existing bundle unless `--force` is passed.
@@ -45,7 +67,7 @@ By default this creates `dist/Diktat Fast.app` and refuses to overwrite an exist
 Install directly into `~/Applications` with a `diktat-fast` CLI/MCP wrapper at `~/.local/bin/diktat-fast` (ensure `~/.local/bin` is on your `PATH`):
 
 ```sh
-python3 build-app.py \
+python3 scripts/build-app.py \
   --output "$HOME/Applications/Diktat Fast.app" \
   --cli-wrapper "$HOME/.local/bin/diktat-fast"
 ```
@@ -87,7 +109,7 @@ Useful flags:
 ### Limits & Spending Controls
 
 - **Session limits:** Live sessions run up to **2 minutes** (including pauses) and reserve `$0.10` locally; batch recordings support up to **10 minutes** / **32 MB**.
-- **Local guards:** Configured across `core.cjs`, `cloud-guard.cjs`, and `trial-guard.cjs` (1 concurrent job, 6 requests/minute, $3 rolling 24-hour reservations, $15 default / $1–$90 configurable cap enforced both per calendar month in `core.cjs` and over rolling 30-day reservations in `cloud-guard.cjs`, $0.10 max estimate per job, $1 total diagnostic test allowance, and a 15-minute cooldown after HTTP 401/402/403/429 or 3 consecutive failures).
+- **Local guards:** Configured across `src/core/storage.cjs`, `src/guards/cloud-guard.cjs`, and `src/guards/trial-guard.cjs` (1 concurrent job, 6 requests/minute, $3 rolling 24-hour reservations, $15 default / $1–$90 configurable cap enforced both per calendar month in `storage.cjs` and over rolling 30-day reservations in `cloud-guard.cjs`, $0.10 max estimate per job, $1 total diagnostic test allowance, and a 15-minute cooldown after HTTP 401/402/403/429 or 3 consecutive failures).
 - **Provider billing:** Local limits are conservative estimates only and do not modify Google AI Studio caps. Set your project spending cap in [Google AI Studio](https://aistudio.google.com/spend).
 
 ## CLI & MCP Server
@@ -105,7 +127,7 @@ diktat-fast show | start | pause | resume | stop | copy
 diktat-fast mcp
 
 # Or directly from the checkout:
-bun ./bridge-cli.cjs help
+bun ./src/bridge/cli.cjs help
 bun run mcp
 ```
 

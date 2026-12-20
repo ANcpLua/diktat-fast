@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TextDestination } = require('../text-destination.cjs');
+const { TextDestination } = require('../src/macos/destination.cjs');
 function fixture() {
   let front = 100, field = { pid: 100, element: 'first' }, now = 0;
   const released = [];

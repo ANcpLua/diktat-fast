@@ -3,9 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { Store, Gemini, atomicJSON, recordingEstimate, cleanSettings } = require('../core.cjs');
-const { CloudGuard, LIMITS } = require('../cloud-guard.cjs');
-const { MacInsertion, insertionText } = require('../mac-integration.cjs');
+const { Store, atomicJSON, cleanSettings } = require('../src/core/storage.cjs');
+const { Gemini, recordingEstimate } = require('../src/core/gemini.cjs');
+const { CloudGuard, LIMITS } = require('../src/guards/cloud-guard.cjs');
+const { MacInsertion, insertionText } = require('../src/macos/integration.cjs');
 function setup(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'diktat-safety-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

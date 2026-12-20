@@ -29,15 +29,15 @@
     "voice",
     "accessibility"
   ],
-  "main": "main.cjs",
+  "main": "src/main/index.cjs",
   "bin": {
-    "diktat-fast": "./bridge-cli.cjs"
+    "diktat-fast": "./src/bridge/cli.cjs"
   },
   "scripts": {
     "start": "sh -c 'exec \"$(command -v bun || command -v node)\" ./node_modules/electron/cli.js \"$@\"' -- .",
     "test": "sh -c 'if command -v bun >/dev/null 2>&1; then exec bun test ./test/; else exec node --test test/*.test.cjs; fi'",
-    "build:app": "python3 build-app.py",
-    "mcp": "sh -c 'exec \"$(command -v bun || command -v node)\" ./bridge-cli.cjs mcp'"
+    "build:app": "python3 scripts/build-app.py",
+    "mcp": "sh -c 'exec \"$(command -v bun || command -v node)\" ./src/bridge/cli.cjs mcp'"
   },
   "devDependencies": {
     "electron": "45.8.2"
