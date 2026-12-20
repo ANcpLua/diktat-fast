@@ -9,11 +9,11 @@ jobs:
   verify:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: oven-sh/setup-bun@v2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -34,7 +34,7 @@ jobs:
           APP="dist/Diktat Fast.app"
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/Electron" -e '
             const path = require("node:path");
-            const appDir = path.join(process.argv[1], "Contents/Resources/app");
+            const appDir = path.resolve(process.argv[1], "Contents/Resources/app");
             const { MacInsertion } = require(path.join(appDir, "mac-integration.cjs"));
             const insertion = new MacInsertion();
             if (typeof insertion.frontPID !== "function") throw new Error("MacInsertion missing frontPID");
